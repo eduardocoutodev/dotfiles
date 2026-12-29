@@ -1,4 +1,4 @@
-# Claude Skills — Development Workflow
+# Agent Skills — Development Workflow
 
 This is a personal playbook for how I chain skills together. Pick the flow that matches the work, not the other way around.
 
@@ -20,12 +20,11 @@ These two rules are encoded directly in `execution-loop/SKILL.md`. If a flow bel
 ### Flow A — Greenfield feature
 
 ```
-idea-expander → grill-with-docs → prd-writer → kanban-generator → execution-loop → qa-planner → code-review
+idea-expander → grill-with-docs → prd-writer → kanban-generator → execution-loop → code-review
 ```
 
 - `idea-expander` only when the idea is vague. Skip it when the shape is already clear.
 - `grill-with-docs` extends `CONTEXT.md` _before_ the PRD so the PRD uses real domain terms.
-- `qa-planner` after the last ticket, before merging, to generate human test plans.
 - `code-review` + `simplify` as the final gate before commit.
 
 ### Flow B — Building on an existing codebase
@@ -65,7 +64,6 @@ The grilling loop is built into `improve-codebase-architecture` now — no separ
 | `kanban-generator`              | Break a PRD into blocked/unblocked tickets                                        | Active |
 | `execution-loop`                | Implement tickets one at a time on a feature branch (stops for review after each) | Active |
 | `improve-codebase-architecture` | Find deepening opportunities, run grilling loop                                   | Active |
-| `qa-planner`                    | Human test plans before merge                                                     | Active |
 | `research-cacher`               | Pre-load technical context into `research.md`                                     | Active |
 | `throwaway-prototyper`          | Isolated UI/implementation experiments                                            | Active |
 
