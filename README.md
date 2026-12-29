@@ -103,7 +103,7 @@ cd ~/Dotfiles
 stow zsh
 ```
 
-### Shared agent instructions and skills
+### Shared agent instructions, skills and commands
 
 Run `sh scripts/install-agents.sh` on each machine and after adding skills.
 It creates missing links, leaves matching links alone and stops on conflicts.
@@ -119,3 +119,9 @@ with the shared version and move it aside before rerunning.
   Keep machine-specific skills directly in `~/.agents/skills/` outside Git.
 - If `~/.claude/` already exists, the installer also links the shared instructions
   and skills into it. Claude settings and history stay outside the repository.
+- Edit [walkthrough.md](agents/commands/walkthrough.md) to change `/walkthrough`
+  for OpenCode and existing Pi and Claude Code profiles. Run `/walkthrough`
+  or `/walkthrough origin/main` to review the whole branch and local edits.
+  Install the [Plannotator CLI](https://plannotator.ai/) separately and, for Pi,
+  run `pi install npm:@plannotator/pi-extension`. Rerun the installer if you
+  create a profile later.

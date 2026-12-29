@@ -124,7 +124,7 @@ alt-i = '''exec-and-forget open -a 'IntelliJ IDEA' '''
 alt-s = '''exec-and-forget open -a 'Slack' '''
 alt-t = '''exec-and-forget open -a 'Cmux' '''
 alt-b = '''exec-and-forget open -a 'Firefox Developer Edition' || open -a 'Firefox' '''
-alt-o = '''exec-and-forget open -a 'Obsidian' '''
+alt-o = '''exec-and-forget open -a 'Orca' '''
 
 alt-tab = 'workspace-back-and-forth'
 alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
