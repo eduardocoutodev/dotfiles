@@ -9,7 +9,7 @@ description: >
   PRD at plan/worktrees/<prd-name>. 
   **Always stops after each ticket for review** — never runs tickets back-to-back
   autonomously. Committing and merging are always left to the user — Ralph never commits or merges.
-  Changes accumulate unstaged for review in VSCode.
+  Changes accumulate unstaged for review in the user's editor.
 ---
 
 # Execution Loop (Ralph)
@@ -23,7 +23,7 @@ and leaves changes unstaged for the user to review and commit.
 | --------------------- | -------------------------------------------------------- | ------------------------------------------------- |
 | **Isolation**         | Checkout in the main working directory                   | Separate directory per PRD                        |
 | **Parallel PRDs**     | ❌ No — only one branch active at a time                 | ✅ Yes — each PRD gets its own worktree           |
-| **VSCode experience** | Single directory, switch branches to compare             | Both trees visible simultaneously                 |
+| **Editor workflow** | Single directory, switch branches to compare             | Both trees visible simultaneously                 |
 | **When to use**       | Default for single-PRD focus and normal IDE/git workflow | Multiple PRDs in flight, or prefer full isolation |
 
 Mode is chosen **once per session** and applies to all tickets in that run. If `plan/tickets.json`
@@ -31,7 +31,7 @@ already records a worktree, that implies worktree mode was used before — resum
 Otherwise default to **branch mode**.
 
 **Ralph never commits, never merges.** Both are the user's responsibility. Ralph writes code,
-runs tests, and stops with changes unstaged — ready to inspect in VSCode before deciding to keep
+runs tests, and stops with changes unstaged — ready to inspect in the editor before deciding to keep
 anything.
 
 **Ralph always stops after each ticket.** Never run tickets back-to-back without an explicit
@@ -324,7 +324,7 @@ Set `"done"` only when the user explicitly confirms they've committed and are sa
     A  src/main/kotlin/orders/OrderService.kt     (+85 -0)
     A  src/test/kotlin/orders/OrderServiceTest.kt (+60 -0)
 
-  Visible in VSCode under plan/worktrees/order-management
+  Review changes under plan/worktrees/order-management
   To commit:   cd plan/worktrees/order-management && git add -A && git commit -m "feat(order-management): ..."
   To merge:    git checkout main && git merge feat/order-management --no-ff
   To clean up: git worktree remove plan/worktrees/order-management
@@ -393,7 +393,7 @@ Ready to pick it up?
 2. **Don't modify files outside ticket scope.** Note issues for the user; don't fix them.
 3. **Never skip error handling.** Use the PRD edge case table.
 4. **Never invent requirements.** Ask if the PRD doesn't specify something.
-5. **Never commit.** Leave changes unstaged for the user to review in VSCode.
+5. **Never commit.** Leave changes unstaged for the user to review in their editor.
 6. **Never merge.** The user owns both the commit and merge steps.
 7. **Never create more than one worktree per PRD.**
 8. **Never switch branches in branch mode without checking for dirty state first.**

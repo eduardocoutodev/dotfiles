@@ -96,9 +96,26 @@ brew install neovim
 
 ## Setup
 
-After installing the necessary tools, run the following command to set up your dotfiles:
+Install individual packages from the repository root. For example, to set up Zsh:
 
 ```sh
 cd ~/Dotfiles
-stow .
+stow zsh
 ```
+
+### Shared agent instructions and skills
+
+Run `sh scripts/install-agents.sh` on each machine and after adding skills.
+It creates missing links, leaves matching links alone and stops on conflicts.
+If a previous install has a real file or directory at a destination, compare it
+with the shared version and move it aside before rerunning.
+
+- Edit `agents/AGENTS.md` for global instructions. The installer links it to
+  `~/.codex/AGENTS.md` and `~/.config/opencode/AGENTS.md`.
+- Put portable skills in `agents/skills/<name>/SKILL.md` with `name` and
+  `description` in the front matter. See [the workflow guide](agents/skills/README.md).
+- Codex and OpenCode discover `~/.agents/skills/`. The installer links each
+  portable skill there.
+  Keep machine-specific skills directly in `~/.agents/skills/` outside Git.
+- If `~/.claude/` already exists, the installer also links the shared instructions
+  and skills into it. Claude settings and history stay outside the repository.

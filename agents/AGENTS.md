@@ -1,4 +1,9 @@
-# CLAUDE.md
+# Shared coding instructions
+
+Use the relevant skills in `~/.agents/skills/`. If skill discovery is unavailable,
+read the matching `<skill>/SKILL.md` and resolve references from that directory.
+Treat slash commands as skill names. Use equivalent tools in the current editor.
+If delegation is unavailable or disallowed, perform the steps yourself.
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
@@ -69,9 +74,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **Always read source. Never reverse-engineer compiled artifacts.**
 
-When you need to inspect a library — checking capabilities, understanding behavior, debugging, or exploring internals — use the `fetch-source` skill. Never examine compiled artifacts directly (JARs, `.class` files, minified bundles, decompiled output).
-
-Source code is the source of truth. `fetch-source` works for both open-source packages and internal libraries via GitHub.
+When checking library behavior, inspect the source for the version in use. If the source is unavailable, explain what you couldn't verify.
 
 ---
 
