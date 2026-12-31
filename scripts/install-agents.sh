@@ -2,6 +2,10 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/../agents" && pwd -P)
+if [ -f "$root/../.git" ] && [ -f "$(git -C "$root" rev-parse --absolute-git-dir)/commondir" ]; then
+    echo 'Run the installer from the main checkout. Removing this worktree would break the installed links.' >&2
+    exit 1
+fi
 skills=$HOME/.agents/skills
 claude=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 codex=${CODEX_HOME:-$HOME/.codex}
@@ -22,7 +26,13 @@ link "$root/AGENTS.md" "$opencode/AGENTS.md"
 
 for dir in "$root"/skills/*; do
     [ -f "$dir/SKILL.md" ] || continue
-    link "$dir" "$skills/${dir##*/}"
+    dest=$skills/${dir##*/}
+    if [ -L "$dest" ] && [ ! -e "$dest" ]; then
+        case $(readlink "$dest") in
+            */agents/skills/"${dir##*/}") unlink "$dest" ;;
+        esac
+    fi
+    link "$dir" "$dest"
 done
 
 # Only link into an existing Claude profile.

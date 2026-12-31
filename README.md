@@ -105,8 +105,10 @@ stow zsh
 
 ### Shared agent instructions and skills
 
-Run `sh scripts/install-agents.sh` on each machine and after adding skills.
-It creates missing links, leaves matching links alone and stops on conflicts.
+Run `sh scripts/install-agents.sh` from your main checkout on each machine and
+after adding skills. The installer refuses linked Git worktrees because removing
+one would break the installed links. It repairs dangling skill links pointing to
+`agents/skills/<same-name>`, creates missing links and stops on other conflicts.
 If a previous install has a real file or directory at a destination, compare it
 with the shared version and move it aside before rerunning.
 
