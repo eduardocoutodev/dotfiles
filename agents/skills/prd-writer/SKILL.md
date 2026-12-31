@@ -8,7 +8,7 @@ description: >
   Also trigger when someone says "what are we actually building?" or seems ready to lock in
   requirements after exploration. This skill deliberately challenges assumptions and uncovers
   edge cases BEFORE writing — it's designed to be uncomfortable but thorough. The output is a
-  formal PRD that downstream skills (kanban-generator, execution-loop) consume directly.
+  formal PRD that downstream skills (kanban-generator, develop) consume directly.
 ---
 
 # PRD Writer & Griller
