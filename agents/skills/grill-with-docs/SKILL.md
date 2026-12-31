@@ -78,3 +78,9 @@ Only offer to create an ADR when all three are true:
 3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
 
 If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+
+## Handoff
+
+Once decisions are settled, summarize the agreed behavior, acceptance examples, exclusions
+and relevant docs in the conversation. Offer `/develop` in this tab for implementation.
+Wait for the user's go-ahead. No PRD or ticket board is required for this path.

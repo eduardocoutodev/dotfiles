@@ -160,7 +160,7 @@ Also generate a machine-readable version at `plan/tickets.json`:
 }
 ```
 
-This JSON is consumed by the **execution-loop** skill to pick the next unblocked ticket.
+This JSON is consumed by the **develop** skill to pick the next unblocked ticket.
 
 ### Step 8: Review with the User
 
@@ -170,7 +170,7 @@ Present the ticket breakdown and ask:
 - "Anything missing from the PRD that isn't covered?"
 - "Ready to start execution?"
 
-Recommend: → **execution-loop** skill to start picking up tickets.
+Recommend: → **develop** skill to start picking up tickets.
 
 ## Ticket Sizing Guide
 

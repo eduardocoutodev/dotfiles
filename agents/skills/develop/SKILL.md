@@ -1,21 +1,29 @@
 ---
-name: execution-loop
+name: develop
 description: >
-  Autonomous execution agent that picks up unblocked tickets and writes production-ready code
-  to resolve them. Use this skill when the user says "start the execution loop", "work on the feature",
-  or after the kanban-generator has produced tickets. Supports
-  two modes: **branch mode** (default) checks out a feature branch directly in the working
-  directory without creating a worktree; **worktree mode** creates an isolated git worktree per
-  PRD at plan/worktrees/<prd-name>. 
-  **Always stops after each ticket for review** — never runs tickets back-to-back
-  autonomously. Committing and merging are always left to the user — Ralph never commits or merges.
-  Changes accumulate unstaged for review in the user's editor.
+  Use /develop to implement one agreed grill-with-docs outcome, explicit task or unblocked
+  ticket. Also handles “start the execution loop”. Automatically coordinate a separate
+  Orca simplifier and local reviewer, then stop for the user's decision.
 ---
 
-# Execution Loop (Ralph)
+# Develop
 
-The builder. Takes tickets from the board, writes production-ready code, verifies with tests,
-and leaves changes unstaged for the user to review and commit.
+You are the implementer and coordinator in the original tab. A worker with a Task and
+Dispatch ID must follow its own brief only. Never start this workflow recursively.
+
+## Choose one task
+
+- **Direct:** `/develop` after `/grill-with-docs` uses the agreed scope, examples and
+  acceptance criteria from this conversation. An explicit task also works. Read relevant
+  CONTEXT.md and ADRs. Stay in the current checkout. Skip ticket setup, board updates and
+  PRD requirements; go to Step 4. Ignore unrelated boards.
+- **Board:** For a requested ticket or next unblocked ticket, use Steps 1–3 below.
+- If scope is missing or ambiguous, ask for the missing decision. Never guess from a glossary.
+
+For either path, leave your edits unstaged. Never commit, push, merge or advance to another
+task automatically. Finish Steps 4–8, then hand back the result in this tab.
+
+## Board setup only
 
 **Two isolation modes — pick one per session:**
 
@@ -30,11 +38,7 @@ Mode is chosen **once per session** and applies to all tickets in that run. If `
 already records a worktree, that implies worktree mode was used before — resume in worktree mode.
 Otherwise default to **branch mode**.
 
-**Ralph never commits, never merges.** Both are the user's responsibility. Ralph writes code,
-runs tests, and stops with changes unstaged — ready to inspect in the editor before deciding to keep
-anything.
-
-**Ralph always stops after each ticket.** Never run tickets back-to-back without an explicit
+**Stop after each ticket.** Never run tickets back-to-back without an explicit
 "continue" / "next ticket" / "keep going" from the user. After every ticket: hand off, surface
 the diff, and wait. The user reviews each diff before the next ticket starts — small reviews
 compound, big PRs don't get reviewed.
@@ -43,7 +47,7 @@ compound, big PRs don't get reviewed.
 
 ## Mode: Branch (default)
 
-No worktree is created. Ralph checks out the feature branch directly in the main working
+No worktree is created. Check out the feature branch directly in the main working
 directory and all file operations happen there. This is the default — only switch to worktree
 mode when the user explicitly asks for it or when `tickets.json` already records a worktree.
 
@@ -213,7 +217,13 @@ Present it and ask: "Ready to execute this ticket, or would you prefer a differe
 
 Update its status to `"in_progress"` in `plan/tickets.json`.
 
+## Both paths
+
 ### Step 4: Detect the Stack
+
+Record the implementation root, HEAD and initial staged, unstaged and untracked state.
+Capture the original contents of any already modified files before editing them. Preserve
+existing work, including grill documentation and earlier tickets. Stop on uncertain ownership.
 
 Check the project for stack-specific patterns:
 
@@ -237,7 +247,7 @@ Share this plan briefly. Catches misunderstandings before code is written.
 
 ### Step 6: Execute
 
-Write the code in the correct location:
+For direct tasks use the current checkout and the agreed criteria. For board tasks:
 
 - **Worktree mode**: all file operations inside `plan/worktrees/<prd-slug>/`
 - **Branch mode**: all file operations in the working directory (already on the feature branch)
@@ -252,17 +262,17 @@ cd plan/worktrees/order-management
 # ... write files here
 ```
 
-Read `plan/PRD.md` and `plan/research.md` from the main tree before entering a worktree —
+For board tasks, read `plan/PRD.md` and any `plan/research.md` from the main tree before entering a worktree —
 worktrees don't carry separate copies of the plan directory. In branch mode, the plan directory
 is already accessible.
 
 Principles:
 
 - **Match existing patterns.** Consistency matters more than theoretical perfection.
-- **Follow the PRD exactly.** Don't improvise requirements.
-- **Use research.md for technical details.** API endpoints, auth methods, data shapes.
+- **Follow the agreed task or PRD exactly.** Don't improvise requirements.
+- **Use relevant research.md if present** for API endpoints, auth methods and data shapes.
 - **Write tests.** Every ticket must include tests verifying acceptance criteria.
-- **Handle errors.** The PRD's edge case table tells you what to do.
+- **Handle errors.** Cover agreed edge cases, including the PRD's edge case table when present.
 
 ### Step 7: Run Tests
 
@@ -275,12 +285,51 @@ cd plan/worktrees/order-management
 ./gradlew test   # or npm test, etc.
 ```
 
-If tests fail: read the output, fix, re-run. Repeat until green.
+If tests fail, investigate, fix task-related failures and re-run. If required checks are
+unavailable or blocked, report that and stop before dispatch.
 
 If an **existing** test (one you didn't write) fails, investigate before proceeding — your
 change may have broken something. Do not delete or skip failing tests.
 
-### Step 8: Leave Changes Unstaged for Review
+### Step 8: Simplify, verify, then review automatically
+
+After checks pass, run the following two dependent stages without waiting for another
+user prompt. If there is no task diff, explain why and stop. Load the installed `orchestration`
+skill and follow its version-matched guide. Start a fresh local OpenCode worker per stage:
+
+```text
+ORCA orchestration worker-start --environment local --worktree current --agent opencode --spec-file <brief>
+```
+
+Use the guide's executable and the installed OpenCode agent ID. `current` means the Orca
+workspace. For a separate PRD checkout use its verified existing workspace selector instead.
+If the target cannot be verified, stop. Write each brief outside the repo. Include:
+
+- Stage instructions below, original task, acceptance criteria, exclusions, absolute checkout
+  root, baseline, task paths and hunks (including new files), and check results. Refresh these
+  after simplification. Exclude pre-existing changes and board bookkeeping.
+- Verify the root before acting. Load the named skills from `~/.agents/skills/` if necessary.
+  No delegation, tests, staging, commits, branch changes or worktree management. Follow the
+  worker preamble and return one inline `worker_done` report with the supplied IDs.
+
+Follow the dispatch receipt, pause editing and end your turn. Resume on Orca's matching
+Task and Dispatch IDs. Never poll or launch a duplicate. If dispatch, a required skill,
+checks or a worker fails, or concurrent edits make the result stale, stop and report the
+blocker and any partial edits. Never treat silence as success or substitute self-review.
+
+1. **Simplify.** Capture the pre-simplification task contents, including new files. Dispatch
+   `/code-simplifier` with `/ponytail`, allowing edits only to task changes. On return, inspect
+   the actual before/after diff and check for out-of-scope edits. Verify behavior against the
+   criteria and rerun the relevant checks before starting review.
+2. **Review.** Dispatch a different fresh worker with `/pr-review local` and `/ponytail`.
+   Review the complete final task against the original baseline, including simplifier edits.
+   Read-only, no tests or builds. Return prioritized findings, evidence, suggested fixes and
+   residual risk. Findings count as a completed review. Evaluate them in the original tab;
+   wait for the user's decision before applying fixes or initiating another pass.
+
+Include the simplifier's edits, checks, findings, disagreements and remaining risks in the
+handoff. For direct tasks report the task diff including new files and stop here. For board
+tasks continue below.
 
 Once tests are green, **do not commit**. Leave all changes unstaged and run a diff summary:
 
@@ -362,7 +411,7 @@ Ready to pick it up?
 
 ---
 
-## Worktree Hygiene (worktree mode only)
+## Worktree Hygiene (board worktree mode only)
 
 1. **One worktree per PRD, always.** Never create a second worktree for the same PRD. Reuse it.
 2. **Never write to the main tree.** All code goes into the PRD's worktree.
@@ -387,7 +436,7 @@ Ready to pick it up?
 
 ---
 
-## Guardrails
+## Board Guardrails
 
 1. **Run tests before marking a ticket ready.** A ticket is not ready-for-review until tests pass.
 2. **Don't modify files outside ticket scope.** Note issues for the user; don't fix them.

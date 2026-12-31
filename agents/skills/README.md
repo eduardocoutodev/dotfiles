@@ -10,27 +10,36 @@ This is a personal playbook for how I chain skills together. Pick the flow that 
 
 Two non-negotiable defaults that override what individual skills suggest:
 
-1. **Default to branch mode in `execution-loop`.** No worktrees unless I explicitly ask for them. I want one feature branch in my normal working directory so my IDE, git tooling, and muscle memory all keep working.
+1. **Stay in the current checkout for direct tasks.** For board tickets, `develop` defaults to branch mode unless I request a worktree or resume one.
 2. **Always stop after each ticket for review.** Never run tickets back-to-back autonomously. I review the diff after each task; small reviews compound, big PRs don't get reviewed.
 
-These two rules are encoded directly in `execution-loop/SKILL.md`. If a flow below says "execution-loop", assume both rules apply.
+## Everyday Orca workflow
+
+Run `/grill-with-docs <idea>`, agree on the scope, then type `/develop` in the same tab.
+You can also start with `/develop <task>`. The original agent implements and checks the
+change, sends a fresh OpenCode worker to simplify it, verifies the result, then sends
+a second worker to run `/pr-review local` without tests or edits. Both apply `ponytail`.
+Review findings come back to the original tab for a decision. Nothing is committed.
+
+Requires Orca `orchestration`, an enabled OpenCode worker and the machine-local `pr-review`
+skill with local mode. The shared installer supplies `develop`, `code-simplifier` and `ponytail`.
 
 ## Flows
 
 ### Flow A — Greenfield feature
 
 ```
-idea-expander → grill-with-docs → prd-writer → kanban-generator → execution-loop → code-review
+idea-expander → grill-with-docs → prd-writer → kanban-generator → develop
 ```
 
 - `idea-expander` only when the idea is vague. Skip it when the shape is already clear.
 - `grill-with-docs` extends `CONTEXT.md` _before_ the PRD so the PRD uses real domain terms.
-- `code-review` + `simplify` as the final gate before commit.
+- `develop` includes simplification and local review for each ticket.
 
 ### Flow B — Building on an existing codebase
 
 ```
-improve-codebase-architecture → (optional refactor) → grill-with-docs → prd-writer → kanban-generator → execution-loop
+improve-codebase-architecture → (optional refactor) → grill-with-docs → prd-writer → kanban-generator → develop
 ```
 
 `improve-codebase-architecture` runs _first_ to surface friction before stacking new code on shallow modules. Two outcomes:
@@ -41,7 +50,7 @@ improve-codebase-architecture → (optional refactor) → grill-with-docs → pr
 ### Flow C — Bug fix / small change
 
 ```
-analyze-bug → fix → simplify → review-diff
+analyze-bug → develop
 ```
 
 No PRD, no kanban. <50 LOC changes don't need ceremony.
@@ -49,10 +58,10 @@ No PRD, no kanban. <50 LOC changes don't need ceremony.
 ### Flow D — Pure refactor
 
 ```
-improve-codebase-architecture → execution-loop
+improve-codebase-architecture → develop
 ```
 
-The grilling loop is built into `improve-codebase-architecture` now — no separate `grill-me` step. Pick a candidate, walk the design tree inside the skill, hand the resulting GitHub issue (or `tickets.json`) to `execution-loop`.
+The grilling loop is built into `improve-codebase-architecture` now — no separate `grill-me` step. Pick a candidate, walk the design tree inside the skill, hand the resulting GitHub issue (or `tickets.json`) to `develop`.
 
 ## Skill index
 
@@ -62,7 +71,9 @@ The grilling loop is built into `improve-codebase-architecture` now — no separ
 | `grill-with-docs`               | Build/extend `CONTEXT.md` and ADRs                                                | Active |
 | `prd-writer`                    | Grill into a Product Requirements Document                                        | Active |
 | `kanban-generator`              | Break a PRD into blocked/unblocked tickets                                        | Active |
-| `execution-loop`                | Implement tickets one at a time on a feature branch (stops for review after each) | Active |
+| `develop`                       | Implement one task and coordinate simplification and review                       | Active |
+| `code-simplifier`               | Simplify task changes using existing patterns while preserving behavior           | Active |
+| `ponytail`                      | Apply the smallest complete solution in editing or review                        | Active |
 | `improve-codebase-architecture` | Find deepening opportunities, run grilling loop                                   | Active |
 | `research-cacher`               | Pre-load technical context into `research.md`                                     | Active |
 | `throwaway-prototyper`          | Isolated UI/implementation experiments                                            | Active |
@@ -84,13 +95,13 @@ After a feature ships, scan the diff + PR comments + test failures and propose u
 **Where it sits:**
 
 ```
-... → execution-loop → review → merge → retro-extractor → (CONTEXT.md / ADR updates)
+... → develop → review → merge → retro-extractor → (CONTEXT.md / ADR updates)
 ```
 
 ### Other candidates (lower priority)
 
 - **`adr-recorder`** — standalone "capture this decision now" without a full grilling session.
-- **`migration-planner`** — multi-PR migrations too big for one ticket; sits between `kanban-generator` and `execution-loop`.
+- **`migration-planner`** — multi-PR migrations too big for one ticket; sits between `kanban-generator` and `develop`.
 - **`release-notes`** — generate user-facing notes from a closed kanban column.
 - **`prd-validator`** — sanity-check a PRD against `CONTEXT.md` before kanban breakdown to catch domain drift early.
 
